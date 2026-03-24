@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIM Swap Call Simulator · Lycamobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────
+   TOKENS
+───────────────────────────────────────── */
+:root {
+  --g:       #00A846;
+  --g-bright:#00C853;
+  --g-deep:  #007A33;
+  --g-light: #E6F7EE;
+  --g-mid:   #B3E6CC;
+  --g-border:#7DD4A8;
+
+  --b:       #1565C0;
+  --b-bright:#1E88E5;
+  --b-light: #E3EEF9;
+  --b-border:#90B8E8;
+
+  --red:     #D32F2F;
+  --red-l:   #FFEAEA;
+  --amber:   #E65100;
+  --amber-l: #FFF3E0;
+
+  --bg:      #F2F5F3;
+  --white:   #FFFFFF;
+  --s1:      #F8FAF9;
+  --s2:      #EEF2EF;
+  --s3:      #E4EAE6;
+
+  --brd:     #DDE4DF;
+  --brd2:    #C8D4CB;
+
+  --ink:     #0D1F14;
+  --ink2:    #3D5445;
+  --ink3:    #6B8070;
+  --ink4:    #A0B4A8;
+}
+
+/* ─────────────────────────────────────────
+   RESET & BASE
+───────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ─────────────────────────────────────────
+   BRAND TOP BAR
+───────────────────────────────────────── */
+.brand-bar {
+  background: var(--white);
+  border-bottom: 1px solid var(--brd);
+  padding: 0 1.5rem;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--g), var(--b));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px; font-weight: 900;
+  flex-shrink: 0;
+}
+.logo-name { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.logo-name em { color: var(--g); font-style: normal; }
+.bar-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--ink3);
+  background: var(--s2); border: 1px solid var(--brd);
+  border-radius: 20px; padding: 3px 10px;
+}
+
+/* ─────────────────────────────────────────
+   PAGE SHELL
+───────────────────────────────────────── */
+.page { max-width: 640px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* ─────────────────────────────────────────
+   HERO — "incoming call" banner
+───────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, var(--b) 0%, #0D47A1 100%);
+  border-radius: 24px;
+  padding: 1.75rem 1.75rem 0;
+  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(21,101,192,0.22);
+}
+/* diagonal green stripe */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  background: linear-gradient(135deg, var(--g-bright), var(--g-deep));
+  border-radius: 50%;
+  opacity: 0.18;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -20px; left: 40px;
+  width: 120px; height: 120px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  position: relative; z-index: 1;
+}
+.hero-left {}
+.call-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 10px;
+}
+.call-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--g-bright);
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.hero-title {
+  font-size: 22px; font-weight: 900;
+  color: #fff; line-height: 1.2;
+  letter-spacing: -0.03em; margin-bottom: 6px;
+}
+.hero-sub {
+  font-size: 12px; color: rgba(255,255,255,0.6);
+  line-height: 1.6; max-width: 280px;
+}
+.score-bubble {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 14px; padding: 10px 14px;
+  text-align: center; flex-shrink: 0;
+  min-width: 72px;
+}
+.score-num {
+  font-size: 26px; font-weight: 900; color: #fff;
+  line-height: 1; letter-spacing: -0.02em;
+}
+.score-lbl {
+  font-size: 9px; font-weight: 600;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+/* Pip strip */
+.pip-strip {
+  display: flex; gap: 3px;
+  padding: 0 0 1.25rem;
+  position: relative; z-index: 1;
+}
+.pip {
+  flex: 1; height: 5px; border-radius: 3px;
+  background: rgba(255,255,255,0.12);
+  transition: background 0.4s ease, transform 0.2s;
+}
+.pip.active { background: rgba(255,255,255,0.45); }
+.pip.done {
+  background: var(--g-bright);
+  box-shadow: 0 0 6px rgba(0,200,83,0.5);
+}
+.pip.missed { background: #FF5252; }
+
+/* ─────────────────────────────────────────
+   INCOMING CALL CARD
+───────────────────────────────────────── */
+.call-card {
+  background: var(--white);
+  border: 1px solid var(--brd);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  animation: slideUp 0.3s ease both;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Call header */
+.call-header {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem 0.9rem;
+  border-bottom: 1px solid var(--brd);
+  background: var(--s1);
+}
+.ch-left { display: flex; align-items: center; gap: 10px; }
+.ch-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--g), var(--b));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,168,70,0.25);
+}
+.ch-info {}
+.ch-queue {
+  font-size: 9px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.09em; color: var(--ink3); margin-bottom: 2px;
+}
+.ch-caller {
+  font-size: 13px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.ch-right { display: flex; align-items: center; gap: 8px; }
+.decision-badge {
+  background: var(--b-light); border: 1px solid var(--b-border);
+  border-radius: 8px; padding: 4px 10px;
+  font-size: 10px; font-weight: 700;
+  color: var(--b); white-space: nowrap;
+}
+.call-timer {
+  font-size: 11px; font-weight: 700;
+  color: var(--ink3); font-variant-numeric: tabular-nums;
+  background: var(--s2); border: 1px solid var(--brd);
+  border-radius: 8px; padding: 4px 9px;
+}
+
+/* Scenario section */
+.scenario-wrap { padding: 1.1rem 1.25rem 1rem; }
+.scenario-box {
+  background: linear-gradient(135deg, var(--g-light), #F0FAF5);
+  border: 1px solid var(--g-border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+  position: relative;
+}
+.scenario-box::before {
+  content: '"';
+  position: absolute; top: 6px; left: 10px;
+  font-size: 48px; font-family: Georgia, serif;
+  color: var(--g-mid); line-height: 1;
+  pointer-events: none;
+}
+.scenario-inner { padding-left: 8px; }
+.scenario-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--g-deep); margin-bottom: 7px;
+}
+.scenario-text {
+  font-size: 13.5px; line-height: 1.72;
+  color: var(--ink2);
+}
+.scenario-text strong { color: var(--ink); font-weight: 700; }
+
+/* Question */
+.question-label {
+  font-size: 9px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--ink3); margin-bottom: 8px;
+}
+.question-text {
+  font-size: 15px; font-weight: 800; color: var(--ink);
+  line-height: 1.4; letter-spacing: -0.02em;
+}
+
+/* ─────────────────────────────────────────
+   ANSWER OPTIONS
+───────────────────────────────────────── */
+.options-wrap { padding: 0 1.25rem 0; }
+.options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+.opt {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px;
+  background: var(--s1);
+  border: 1.5px solid var(--brd);
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: 'Sora', sans-serif;
+  width: 100%; text-align: left;
+  transition: border-color 0.14s, background 0.14s, transform 0.1s, box-shadow 0.14s;
+}
+.opt:hover:not([disabled]) {
+  border-color: var(--g);
+  background: var(--g-light);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,168,70,0.12);
+}
+.opt:active:not([disabled]) { transform: scale(0.98); }
+.opt[disabled] { cursor: default; }
+.opt-letter {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: var(--s2); border: 1px solid var(--brd2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: var(--ink3);
+  flex-shrink: 0; margin-top: 1px;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.opt-text {
+  font-size: 13px; color: var(--ink2);
+  line-height: 1.5; flex: 1;
+}
+/* States */
+.opt.correct {
+  border-color: var(--g);
+  background: var(--g-light);
+  box-shadow: 0 2px 12px rgba(0,168,70,0.15);
+  animation: popIn 0.25s ease both;
+}
+.opt.correct .opt-letter {
+  background: var(--g); color: #fff; border-color: var(--g);
+}
+.opt.correct .opt-text { color: var(--g-deep); font-weight: 600; }
+.opt.wrong-pick {
+  border-color: var(--red);
+  background: var(--red-l);
+  animation: shake 0.35s ease both;
+}
+.opt.wrong-pick .opt-letter {
+  background: var(--red); color: #fff; border-color: var(--red);
+}
+.opt.wrong-pick .opt-text { color: var(--red); }
+.opt.reveal {
+  border-color: var(--g);
+  background: var(--g-light);
+}
+.opt.reveal .opt-letter {
+  background: var(--g); color: #fff; border-color: var(--g);
+}
+.opt.reveal .opt-text { color: var(--g-deep); font-weight: 600; }
+
+@keyframes popIn {
+  0% { transform: scale(0.97); }
+  60% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* ─────────────────────────────────────────
+   FEEDBACK
+───────────────────────────────────────── */
+.feedback {
+  display: none;
+  margin: 0 1.25rem 1rem;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.65;
+  animation: fadeIn 0.25s ease both;
+}
+.feedback.show { display: block; }
+.feedback.fb-correct {
+  background: var(--g-light);
+  border-left: 4px solid var(--g);
+  color: var(--g-deep);
+}
+.feedback.fb-wrong {
+  background: var(--red-l);
+  border-left: 4px solid var(--red);
+  color: var(--red);
+}
+.fb-head {
+  font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 5px; display: block;
+}
+.fb-correct .fb-head { color: var(--g-deep); }
+.fb-wrong .fb-head   { color: var(--red); }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────
+   NEXT BUTTON
+───────────────────────────────────────── */
+.next-wrap { padding: 0 1.25rem 1.25rem; }
+.next-btn {
+  width: 100%;
+  display: none;
+  align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, var(--g), var(--g-deep));
+  color: #fff; border: none;
+  border-radius: 14px; padding: 14px;
+  font-size: 14px; font-weight: 800;
+  font-family: 'Sora', sans-serif;
+  cursor: pointer; letter-spacing: -0.01em;
+  box-shadow: 0 4px 18px rgba(0,168,70,0.3);
+  transition: transform 0.12s, box-shadow 0.15s;
+}
+.next-btn.show { display: flex; animation: fadeIn 0.2s ease both; }
+.next-btn:hover { transform: scale(1.02); box-shadow: 0 6px 24px rgba(0,168,70,0.4); }
+.next-btn:active { transform: scale(0.97); }
+.next-arrow { font-size: 18px; }
+
+/* ─────────────────────────────────────────
+   RESULT SCREEN
+───────────────────────────────────────── */
+.result-screen {
+  display: none;
+  animation: slideUp 0.35s ease both;
+}
+.result-screen.show { display: block; }
+
+.result-hero {
+  background: linear-gradient(135deg, var(--b) 0%, #0D47A1 100%);
+  border-radius: 24px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  margin-bottom: 1rem;
+  position: relative; overflow: hidden;
+  box-shadow: 0 8px 32px rgba(21,101,192,0.2);
+}
+.result-hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, rgba(0,200,83,0.2), transparent 70%);
+  border-radius: 50%;
+}
+.result-icon { font-size: 64px; line-height: 1; margin-bottom: 14px; }
+.result-title {
+  font-size: 28px; font-weight: 900; color: #fff;
+  letter-spacing: -0.03em; margin-bottom: 6px;
+}
+.result-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-bottom: 1.5rem; }
+.result-score-wrap {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 16px; padding: 12px 28px;
+  margin-bottom: 8px;
+}
+.result-score-big {
+  font-size: 60px; font-weight: 900; color: var(--g-bright);
+  line-height: 1; letter-spacing: -0.04em;
+}
+.result-score-denom { font-size: 22px; color: rgba(255,255,255,0.4); font-weight: 500; }
+.result-band { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+/* Breakdown row */
+.breakdown-row {
+  display: flex; gap: 8px; margin-bottom: 1rem;
+}
+.bd-card {
+  flex: 1; background: var(--white);
+  border: 1px solid var(--brd);
+  border-radius: 14px; padding: 12px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.bd-num { font-size: 24px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
+.bd-num.green { color: var(--g); }
+.bd-num.red   { color: var(--red); }
+.bd-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink3); margin-top: 2px; }
+
+/* Rules card */
+.rules-card {
+  background: var(--white);
+  border: 1px solid var(--brd);
+  border-radius: 20px; padding: 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.rules-eyebrow {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 9px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--ink4); margin-bottom: 12px;
+}
+.rules-line {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--brd);
+  font-size: 12.5px; color: var(--ink2); line-height: 1.5;
+}
+.rules-line:last-child { border-bottom: none; }
+.rule-arrow {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: var(--g-light); border: 1px solid var(--g-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--g); flex-shrink: 0; margin-top: 1px;
+  font-weight: 800;
+}
+
+.retry-btn {
+  width: 100%; padding: 14px;
+  background: var(--white);
+  border: 2px solid var(--g);
+  border-radius: 14px;
+  font-size: 14px; font-weight: 800;
+  color: var(--g); cursor: pointer;
+  font-family: 'Sora', sans-serif;
+  letter-spacing: -0.01em;
+  transition: background 0.14s, color 0.14s, transform 0.1s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.retry-btn:hover {
+  background: var(--g); color: #fff;
+  transform: scale(1.01);
+}
+.retry-btn:active { transform: scale(0.97); }
+
+/* ─────────────────────────────────────────
+   PHASE LABEL (decorative between cards)
+───────────────────────────────────────── */
+.phase-divider {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0.4rem 0 0.8rem;
+}
+.pd-line { flex: 1; height: 1px; background: var(--brd); }
+.pd-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--ink4);
+  padding: 3px 10px;
+  background: var(--s2); border: 1px solid var(--brd);
+  border-radius: 20px; white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- Brand bar -->
+<div class="brand-bar">
+  <div class="logo">
+    <div class="logo-icon">L</div>
+    <span class="logo-name">Lyca<em>mobile</em></span>
+  </div>
+  <span class="bar-tag">Agent Training · SIM Swap Simulator</span>
+</div>
+
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-left">
+        <div class="call-badge">
+          <div class="call-badge-dot"></div>
+          Live Training Simulation
+        </div>
+        <h1 class="hero-title">SIM Swap<br>Call Simulator</h1>
+        <p class="hero-sub">8 real decisions. Handle each call correctly to prove you're ready for the floor.</p>
+      </div>
+      <div class="score-bubble">
+        <div class="score-num" id="score-num">0</div>
+        <div class="score-lbl">Score</div>
+      </div>
+    </div>
+    <div class="pip-strip" id="pip-strip"></div>
+  </div>
+
+  <!-- Game area -->
+  <div id="game-area">
+    <div class="call-card" id="call-card">
+
+      <div class="call-header">
+        <div class="ch-left">
+          <div class="ch-avatar" id="ch-avatar">📞</div>
+          <div class="ch-info">
+            <div class="ch-queue" id="ch-queue">Queue</div>
+            <div class="ch-caller" id="ch-caller">Connecting…</div>
+          </div>
+        </div>
+        <div class="ch-right">
+          <div class="decision-badge" id="decision-badge">Decision 1 of 8</div>
+          <div class="call-timer" id="call-timer">00:00</div>
+        </div>
+      </div>
+
+      <div class="scenario-wrap">
+        <div class="scenario-box">
+          <div class="scenario-inner">
+            <div class="scenario-tag">📋 Incoming Situation</div>
+            <p class="scenario-text" id="scenario-text"></p>
+          </div>
+        </div>
+        <div class="question-label">Your Decision</div>
+        <p class="question-text" id="question-text"></p>
+      </div>
+
+      <div class="options-wrap">
+        <div class="options" id="options"></div>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="next-wrap">
+        <button class="next-btn" id="next-btn" onclick="nextQ()">
+          <span id="next-label">Next Decision</span>
+          <span class="next-arrow">→</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Result screen -->
+  <div class="result-screen" id="result-screen">
+
+    <div class="result-hero">
+      <div class="result-icon" id="r-icon">🏆</div>
+      <h2 class="result-title" id="r-title">Excellent!</h2>
+      <p class="result-sub" id="r-sub">You're ready for live SIM Swap calls.</p>
+      <div class="result-score-wrap">
+        <span class="result-score-big" id="r-score">8</span>
+        <span class="result-score-denom">/8</span>
+      </div>
+      <p class="result-band" id="r-band">decisions correct</p>
+    </div>
+
+    <div class="breakdown-row">
+      <div class="bd-card">
+        <div class="bd-num green" id="bd-correct">0</div>
+        <div class="bd-label">Correct</div>
+      </div>
+      <div class="bd-card">
+        <div class="bd-num red" id="bd-wrong">0</div>
+        <div class="bd-label">Missed</div>
+      </div>
+      <div class="bd-card">
+        <div class="bd-num" id="bd-time">0:00</div>
+        <div class="bd-label">Time taken</div>
+      </div>
+    </div>
+
+    <div class="rules-card">
+      <p class="rules-eyebrow"><span>📌</span> Carry these into every call</p>
+      <div class="rules-line"><div class="rule-arrow">→</div><span>CS gets a SIM Swap call → transfer with the approved holding statement</span></div>
+      <div class="rules-line"><div class="rule-arrow">→</div><span>5+ numbers on one email → stop, raise duplicate registration ticket, escalate to TL</span></div>
+      <div class="rules-line"><div class="rule-arrow">→</div><span>Registered: OTP first (one retry) → email fallback only if OTP fails completely</span></div>
+      <div class="rules-line"><div class="rule-arrow">→</div><span>Unregistered: 3 of 6 checks — Name, Email, and DOB are explicitly excluded</span></div>
+      <div class="rules-line"><div class="rule-arrow">→</div><span>Inform the 72-hour lock BEFORE submitting — not after</span></div>
+      <div class="rules-line"><div class="rule-arrow">→</div><span>Current TAT is 30 minutes — not 4 hours</span></div>
+      <div class="rules-line"><div class="rule-arrow">→</div><span>Suspected fraud → escalate via TL only, never share investigation details</span></div>
+    </div>
+
+    <button class="retry-btn" onclick="restart()">↺ Try Again</button>
+
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── Questions data ────────────────────────────────────────────────────
+const QS = [
+  {
+    queue: "General CS Queue",
+    caller: "Incoming — Migration Query",
+    avatar: "📲",
+    scene: "A customer says: <strong>\"Hi, I got a message saying my SIM needs upgrading from T-Mobile to AT&T. I've been trying to sort it for two days. Can someone just help me please?\"</strong>",
+    q: "You're a General CS agent. This call has landed in your queue. What do you do?",
+    opts: [
+      "Handle the SIM Swap yourself — you know the process from training",
+      "Transfer to the SIM Swap team using the approved holding statement",
+      "Tell the customer to call back and select SIM Swap from the IVR",
+      "Take their details and raise a callback request for the SIM Swap team"
+    ],
+    correct: 1,
+    ok: "Correct. General CS agents don't have the CRM access to process SIM Swaps. Transfer immediately with the scripted holding statement.",
+    fail: "General CS agents cannot process SIM Swaps — no CRM access. Always transfer to the dedicated SIM Swap team using the approved holding statement."
+  },
+  {
+    queue: "SIM Swap Queue",
+    caller: "Registered Customer — Duplicate Check",
+    avatar: "🔍",
+    scene: "You check CRM. The registered customer's email address has <strong>6 Lyca Mobile numbers linked to it.</strong>",
+    q: "What do you do before starting verification?",
+    opts: [
+      "Proceed with OTP — 6 numbers could be a family account",
+      "Stop. Raise a 'Request — SIM Swap — Duplicate Registration' ticket, assign to TL",
+      "Ask the customer to confirm all 6 numbers belong to them, then proceed",
+      "Process but note the multiple numbers for the TL to review later"
+    ],
+    correct: 1,
+    ok: "Correct. 6 numbers = 5 or more. Stop immediately, raise the ticket, assign to TL, and do NOT proceed until the Product Team confirms.",
+    fail: "6 numbers exceeds the 5-number threshold. Raise the escalation ticket and stop — regardless of any explanation offered."
+  },
+  {
+    queue: "SIM Swap Queue",
+    caller: "Registered Customer — OTP Issue",
+    avatar: "📧",
+    scene: "You've sent the OTP once. The customer says: <strong>\"I've checked my inbox twice — not even in spam. I just can't find it.\"</strong> The customer is registered with 2 numbers on their email.",
+    q: "What is your correct next step?",
+    opts: [
+      "Switch immediately to email verification fallback",
+      "Send the OTP one more time — one retry is allowed before switching",
+      "Hard stop — OTP not received means do not proceed",
+      "Switch to usage verification questions as the fallback"
+    ],
+    correct: 1,
+    ok: "Correct. One retry is allowed for OTP before moving to email fallback. A hard stop only applies if both OTP attempts fail.",
+    fail: "One retry is permitted for OTP. Hard stop only applies after both attempts fail. Usage questions are for unregistered customers only."
+  },
+  {
+    queue: "SIM Swap Queue",
+    caller: "Unregistered Customer — Verification",
+    avatar: "🪪",
+    scene: "An unregistered customer offers: <strong>\"I can give you my name, my email address, and my date of birth for verification.\"</strong>",
+    q: "What do you tell them?",
+    opts: [
+      "Accept name and date of birth as 2 of the required 3 checks",
+      "Explain these aren't valid — ask for information from the approved list of 6",
+      "Accept the email address since it matches their account on file",
+      "Use all three — name + email + DOB counts as 3 checks passed"
+    ],
+    correct: 1,
+    ok: "Exactly right. Name, email, and date of birth are explicitly excluded. Redirect to the 6 approved checks: FDNs, last recharge date, last plan, ICCID, payment method, last 4 card digits.",
+    fail: "Name, email, and DOB are explicitly excluded for unregistered verification. Never accept them — the customer must provide from the approved list of 6."
+  },
+  {
+    queue: "SIM Swap Queue",
+    caller: "Verified Customer — Rushing",
+    avatar: "⚡",
+    scene: "OTP verification is complete. Customer says: <strong>\"Right, I'm verified. I'm in a rush — just go ahead and do the swap, I'll deal with restrictions later.\"</strong>",
+    q: "What is the required step BEFORE submitting the SIM Swap in CRM?",
+    opts: [
+      "Ask for the customer's CIP before anything else",
+      "Inform the customer of the 72-hour lock on SIM Swap, Port-out, and related actions",
+      "Confirm the customer's delivery address for the new SIM",
+      "Submit immediately — the customer has given verbal consent to proceed"
+    ],
+    correct: 1,
+    ok: "Correct. The 72-hour lock disclosure is mandatory before submission — a rushed customer is not an exception to this rule.",
+    fail: "Informing the customer of the 72-hour lock is required before submission. Not optional, not deferrable — regardless of urgency."
+  },
+  {
+    queue: "SIM Swap Queue",
+    caller: "Customer — CIP Provided",
+    avatar: "🔑",
+    scene: "Customer confirms: <strong>\"Yes, I understand the 72-hour restriction. Here's my reference — CIP: LM-7741-US.\"</strong> Verification done. Lock disclosed and confirmed. CIP in hand.",
+    q: "What do you do now?",
+    opts: [
+      "Submit the SIM Swap request in CRM using the CIP provided",
+      "Generate a new CIP from the system to cross-reference",
+      "Ask the customer to email the CIP to confirm it in writing before processing",
+      "Process without the CIP — verification alone was sufficient"
+    ],
+    correct: 0,
+    ok: "Correct. All conditions met — verification done, 72-hour lock disclosed and confirmed, CIP in hand. Submit the SIM Swap in CRM.",
+    fail: "All conditions are met. Use the CIP the customer provided to submit the request in CRM. Do not delay or cross-reference unnecessarily."
+  },
+  {
+    queue: "SIM Swap Queue",
+    caller: "Customer — Swap Complete",
+    avatar: "✅",
+    scene: "The SIM Swap has been submitted successfully. The customer asks: <strong>\"So how long until my new SIM is active?\"</strong>",
+    q: "What TAT do you communicate to the customer?",
+    opts: [
+      "4 hours — the standard processing time",
+      "24 hours to allow for technical processing",
+      "30 minutes — the current turnaround time",
+      "It depends on network load — typically 1–2 hours"
+    ],
+    correct: 2,
+    ok: "Correct. The TAT is now 30 minutes — recently reduced from 4 hours. Always quote the current, accurate figure to the customer.",
+    fail: "The TAT is 30 minutes, not 4 hours. This was recently updated — always communicate the current turnaround time."
+  },
+  {
+    queue: "SIM Swap Queue",
+    caller: "Post-Call — Suspicious Pattern",
+    avatar: "🚨",
+    scene: "After the call, you notice: <strong>multiple SIM Swaps from different retailer locations in a short period</strong> on the same account cluster. You suspect retailer misuse.",
+    q: "What is the correct action?",
+    opts: [
+      "Call the customer back to warn them of the suspected fraud",
+      "Escalate to the Product Team via your TL — do not share investigation details with the customer",
+      "Add a note to the account and monitor for a confirmed pattern",
+      "Reverse the SIM Swap and inform the customer it was declined for security reasons"
+    ],
+    correct: 1,
+    ok: "Correct. Suspected retailer misuse → escalate via TL to Product Team. Never share investigation steps or details with customers under any circumstances.",
+    fail: "Suspected fraud must be escalated via your TL to the Product Team. Never disclose investigation details to customers — regardless of what they ask."
+  }
+];
+
+const LETTERS = ['A','B','C','D'];
+let cur = 0, score = 0, pips = new Array(8).fill(''), timerInt = null, elapsed = 0, startTime = 0;
+
+// ── Build pips ────────────────────────────────────────────────────────
+function buildPips() {
+  const strip = document.getElementById('pip-strip');
+  strip.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'pip' + (pips[i]==='done'?' done':pips[i]==='missed'?' missed':i===cur?' active':'');
+    strip.appendChild(p);
+  }
+}
+
+// ── Timer ─────────────────────────────────────────────────────────────
+function startTimer() {
+  clearInterval(timerInt);
+  elapsed = 0;
+  startTime = Date.now();
+  timerInt = setInterval(() => {
+    elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const m = String(Math.floor(elapsed / 60)).padStart(2,'0');
+    const s = String(elapsed % 60).padStart(2,'0');
+    document.getElementById('call-timer').textContent = m + ':' + s;
+  }, 1000);
+}
+
+function fmtTime(s) {
+  return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+}
+
+// ── Render question ───────────────────────────────────────────────────
+function render() {
+  if (cur >= QS.length) { showResult(); return; }
+  const q = QS[cur];
+
+  // Animate card in
+  const card = document.getElementById('call-card');
+  card.style.animation = 'none';
+  void card.offsetHeight;
+  card.style.animation = 'slideUp 0.3s ease both';
+
+  document.getElementById('ch-queue').textContent   = q.queue;
+  document.getElementById('ch-caller').textContent  = q.caller;
+  document.getElementById('ch-avatar').textContent  = q.avatar;
+  document.getElementById('decision-badge').textContent = 'Decision ' + (cur+1) + ' of 8';
+  document.getElementById('scenario-text').innerHTML = q.scene;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('score-num').textContent  = score;
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn';
+  document.getElementById('next-label').textContent = cur < 7 ? 'Next Decision' : 'See My Results';
+
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+  q.opts.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span class="opt-text">${text}</span>`;
+    btn.addEventListener('click', () => pick(i));
+    container.appendChild(btn);
+  });
+
+  buildPips();
+  startTimer();
+}
+
+// ── Pick answer ───────────────────────────────────────────────────────
+function pick(idx) {
+  const q = QS[cur];
+  const btns = document.getElementById('options').querySelectorAll('.opt');
+  btns.forEach(b => b.disabled = true);
+
+  const isRight = idx === q.correct;
+  btns[idx].classList.add(isRight ? 'correct' : 'wrong-pick');
+  if (!isRight) btns[q.correct].classList.add('reveal');
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (isRight ? 'fb-correct' : 'fb-wrong');
+  fb.innerHTML = `<span class="fb-head">${isRight ? '✓ Correct' : '✗ Not quite'}</span>${isRight ? q.ok : q.fail}`;
+
+  if (isRight) { score++; pips[cur] = 'done'; }
+  else { pips[cur] = 'missed'; }
+
+  document.getElementById('score-num').textContent = score;
+  buildPips();
+
+  const nb = document.getElementById('next-btn');
+  nb.className = 'next-btn show';
+}
+
+function nextQ() {
+  cur++;
+  render();
+}
+
+// ── Result ────────────────────────────────────────────────────────────
+function showResult() {
+  clearInterval(timerInt);
+  document.getElementById('game-area').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.className = 'result-screen show';
+
+  const missed = 8 - score;
+  document.getElementById('r-score').textContent = score;
+  document.getElementById('bd-correct').textContent = score;
+  document.getElementById('bd-wrong').textContent = missed;
+  document.getElementById('bd-time').textContent = fmtTime(elapsed);
+
+  const icon  = document.getElementById('r-icon');
+  const title = document.getElementById('r-title');
+  const sub   = document.getElementById('r-sub');
+  const band  = document.getElementById('r-band');
+
+  if (score >= 7) {
+    icon.textContent  = '🏆';
+    title.textContent = 'Excellent!';
+    sub.textContent   = 'You\'re ready for live SIM Swap calls.';
+    band.textContent  = 'decisions correct — outstanding performance';
+    document.getElementById('r-score').style.color = '#00C853';
+  } else if (score >= 5) {
+    icon.textContent  = '👍';
+    title.textContent = 'Good Work';
+    sub.textContent   = 'Review the key rules below before going live.';
+    band.textContent  = 'decisions correct — almost there';
+    document.getElementById('r-score').style.color = '#FFB300';
+  } else {
+    icon.textContent  = '📚';
+    title.textContent = 'Keep Practising';
+    sub.textContent   = 'Revisit the module sections, then try again.';
+    band.textContent  = 'decisions correct — more practice needed';
+    document.getElementById('r-score').style.color = '#FF5252';
+  }
+
+  // Build final pip strip in result (reuse hero pips)
+  buildPips();
+}
+
+function restart() {
+  cur = 0; score = 0; pips = new Array(8).fill(''); elapsed = 0;
+  document.getElementById('game-area').style.display = 'block';
+  document.getElementById('result-screen').className = 'result-screen';
+  document.getElementById('call-timer').textContent = '00:00';
+  render();
+}
+
+// Start
+render();
+</script>
+</body>
+</html>
